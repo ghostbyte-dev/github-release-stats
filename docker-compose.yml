@@ -1,0 +1,12 @@
+services:
+  socialfolio-frontend:
+    image: ${IMAGE}
+    container_name: ${APP_NAME}
+    restart: unless-stopped
+    env_file: .env
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

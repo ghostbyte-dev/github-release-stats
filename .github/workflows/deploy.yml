@@ -1,0 +1,15 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    uses: ghostbyte-dev/workflows/.github/workflows/nextjs-deploy.yml@main
+    with:
+      app_name: socialfolio-frontend
+      public_env: ${{ vars.PUBLIC_ENV }}
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: write
