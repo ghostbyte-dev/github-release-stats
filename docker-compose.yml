@@ -1,5 +1,5 @@
 services:
-  socialfolio-frontend:
+  github-release-stats:
     image: ${IMAGE}
     container_name: ${APP_NAME}
     restart: unless-stopped
