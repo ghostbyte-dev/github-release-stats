@@ -7,7 +7,7 @@ jobs:
   deploy:
     uses: ghostbyte-dev/workflows/.github/workflows/nextjs-deploy.yml@main
     with:
-      app_name: socialfolio-frontend
+      app_name: github-release-stats
       public_env: ${{ vars.PUBLIC_ENV }}
     secrets: inherit
     permissions:
