@@ -1,3 +1,4 @@
+import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 import Card from '@/components/card';
 import Hero from '@/components/hero';
 import LocalRepositories from '@/components/localRepositories';
@@ -5,7 +6,6 @@ import SearchBar from '@/components/searchBar';
 import { fetchReleases } from '@/hooks/useReleases';
 import { fetchRepository } from '@/hooks/useRepository';
 import type { RepositorySave } from '@/types/repositorySave';
-import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -79,7 +79,7 @@ export default async function Home() {
         </div>
         <LocalRepositories />
         <div className="mt-10">
-          <h2 className="font-semibold text-2xl mb-6">Cool Repos</h2>
+          <h2 className="font-semibold text-2xl mb-6">Sample Repos</h2>
           {coolRepos && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {coolRepos.map((repository: RepositorySave) => (

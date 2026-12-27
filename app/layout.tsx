@@ -2,6 +2,7 @@ import { Lexend } from 'next/font/google';
 import './globals.css';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import type { Metadata } from 'next/types';
+import PlausibleProvider from 'next-plausible';
 import type React from 'react';
 import { Toaster } from 'react-hot-toast';
 import type { SoftwareApplication, WithContext } from 'schema-dts';
@@ -71,13 +72,15 @@ export default function RootLayout({
           // biome-ignore lint/security/noDangerouslySetInnerHtml: <explanation>
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <Providers>
-          <Navbar />
-          <div className="w-full pt-20.25">{children}</div>
-          <Footer />
-          <ReactQueryDevtools initialIsOpen={false} />
-          <Toaster />
-        </Providers>
+        <PlausibleProvider>
+          <Providers>
+            <Navbar />
+            <div className="w-full pt-20.25">{children}</div>
+            <Footer />
+            <ReactQueryDevtools initialIsOpen={false} />
+            <Toaster />
+          </Providers>
+        </PlausibleProvider>
       </body>
     </html>
   );
