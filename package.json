@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
-    "lint": "npx @biomejs/biome lint --write ./src",
+    "lint": "npx @biomejs/biome lint --write .",
     "format": "npx @biomejs/biome format --write ./src"
   },
   "dependencies": {
