@@ -4,6 +4,7 @@ import { PackageIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { convertBytes } from '@/common/bytesToSize';
+import { formatNumber } from '@/common/formatNumber';
 import type { Asset } from '@/types/release';
 
 interface AssetsProps {
@@ -45,7 +46,10 @@ const Assets = ({ assets = [], clickable = false }: AssetsProps) => {
 
             <div className="flex space-x-5">
               <span>
-                <span className="font-semibold text-primary">{asset.download_count}</span> downloads
+                <span className="font-semibold text-primary">
+                  {formatNumber(asset.download_count)}
+                </span>{' '}
+                downloads
               </span>
               <span>{convertBytes(asset.size)}</span>
             </div>

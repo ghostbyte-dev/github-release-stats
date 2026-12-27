@@ -9,6 +9,7 @@ import {
 } from 'recharts';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 import { formatLargeNumber } from '@/common/formatLargeNumber';
+import { formatNumber } from '@/common/formatNumber';
 import type { Asset, Release } from '@/types/release';
 
 type ReleasesChartProps = {
@@ -33,7 +34,7 @@ const ReleasesChart = ({ releases }: ReleasesChartProps) => {
       <LineChart id="test" data={data}>
         <Line type="monotone" dataKey="downloads" stroke="#3EB84F" isAnimationActive={true} />
         <XAxis dataKey="release" stroke="#3D444D" />
-        <YAxis stroke="#3D444D" />
+        <YAxis stroke="#3D444D" tickFormatter={formatLargeNumber} />
         <Tooltip content={(value) => renderTooltip(value)} />
       </LineChart>
     </ResponsiveContainer>
@@ -45,7 +46,7 @@ const renderTooltip = (props: TooltipContentProps<ValueType, NameType>) => {
     return (
       <div className="card bg-bg-secondary">
         <p className="text-lg font-semibold">{props.label}:</p>
-        <p>downloads: {formatLargeNumber(props.payload?.[0].value as number)}</p>
+        <p>downloads: {formatNumber(props.payload?.[0].value as number)}</p>
       </div>
     );
   }

@@ -9,6 +9,7 @@ import {
 } from 'recharts';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 import { formatLargeNumber } from '@/common/formatLargeNumber';
+import { formatNumber } from '@/common/formatNumber';
 import useStargazersHistory from '@/hooks/useStargazersHistory';
 
 type StargazersChartProps = {
@@ -28,7 +29,7 @@ const StargazersChart = ({ user, repository }: StargazersChartProps) => {
           scale="time"
           tickFormatter={(unixTime) => new Date(unixTime).toLocaleDateString()}
         />
-        <YAxis stroke="#3D444D" dataKey={'stars'} />
+        <YAxis stroke="#3D444D" dataKey={'stars'} tickFormatter={formatLargeNumber} />
         <Tooltip content={renderTooltip} />
       </LineChart>
     </ResponsiveContainer>
@@ -45,7 +46,7 @@ const renderTooltip = (props: TooltipContentProps<ValueType, NameType>) => {
 
         {props.payload?.[0] ? (
           <p className="text-lg font-semibold">
-            {formatLargeNumber(props.payload[0].value as number)} stars
+            {formatNumber(props.payload[0].value as number)} stars
           </p>
         ) : null}
       </div>

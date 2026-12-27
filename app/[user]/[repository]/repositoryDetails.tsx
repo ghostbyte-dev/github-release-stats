@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { formatLargeNumber } from '@/common/formatLargeNumber';
+import { formatNumber } from '@/common/formatNumber';
 import { getReleasesDownloadsCount } from '@/common/getReleasesDownloadsCount';
 import LoadingIndicator from '@/components/loadingIndicator';
 import ReleaseCard from '@/components/releaseCard';
@@ -136,13 +136,13 @@ export default function RepositoryDetails() {
               </div>
               <div>
                 {!isDownloadChart ? (
-                  <p>{repository?.stargazers_count} stars</p>
+                  <p>{formatNumber(repository?.stargazers_count ?? 0)} stars</p>
                 ) : (
                   releases &&
                   releases.pages[0].length > 0 && (
                     <p>
-                      {formatLargeNumber(getReleasesDownloadsCount(pagesToReleaseArray()))}{' '}
-                      downloads overall
+                      {formatNumber(getReleasesDownloadsCount(pagesToReleaseArray()))} downloads
+                      overall
                     </p>
                   )
                 )}
@@ -241,9 +241,7 @@ export default function RepositoryDetails() {
                 >
                   <StarIcon size={18} weight="bold" />
                   <div className="flex flex-row gap-1 text-sm">
-                    <p className="font-semibold">
-                      {formatLargeNumber(repository.stargazers_count)}
-                    </p>
+                    <p className="font-semibold">{formatNumber(repository.stargazers_count)}</p>
                     <p>stars</p>
                   </div>
                 </Link>
@@ -255,9 +253,7 @@ export default function RepositoryDetails() {
                 >
                   <EyeIcon size={18} weight="bold" />
                   <div className="flex flex-row gap-1 text-sm">
-                    <p className="font-semibold">
-                      {formatLargeNumber(repository.subscribers_count)}
-                    </p>
+                    <p className="font-semibold">{formatNumber(repository.subscribers_count)}</p>
                     <p>watchers</p>
                   </div>
                 </Link>
@@ -269,7 +265,7 @@ export default function RepositoryDetails() {
                 >
                   <GitForkIcon size={18} weight="bold" />
                   <div className="flex flex-row gap-1 text-sm">
-                    <p className="font-semibold">{formatLargeNumber(repository.forks)}</p>
+                    <p className="font-semibold">{formatNumber(repository.forks)}</p>
                     <p>forks</p>
                   </div>
                 </Link>

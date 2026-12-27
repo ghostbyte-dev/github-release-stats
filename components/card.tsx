@@ -2,7 +2,7 @@
 import { DownloadIcon, EyeIcon, GitForkIcon, StarIcon, TrashIcon } from '@phosphor-icons/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatLargeNumber } from '@/common/formatLargeNumber';
+import { formatNumber } from '@/common/formatNumber';
 import { formatTimeAgo } from '@/common/formatTimeAgo';
 import { getReleasesDownloadsCount } from '@/common/getReleasesDownloadsCount';
 import useReleases from '@/hooks/useReleases';
@@ -61,28 +61,24 @@ const Card = ({ user, repositoryName, remove }: CardProps) => {
               </div>
             )}
           </div>
-          <div className="flex flex-row md:gap-10 justify-around md:justify-start items-center mt-4">
+          <div className="flex flex-row flex-wrap gap-x-4 gap-y-2 md:gap-x-10 items-center mt-4">
             <div className="flex flex-row items-center gap-2">
               <StarIcon size={24} color="#e3b341" weight="fill" />
-              <p className="font-semibold text-lg">
-                {formatLargeNumber(repository.stargazers_count)}
-              </p>
+              <p className="font-semibold text-lg">{formatNumber(repository.stargazers_count)}</p>
             </div>
             <div className="flex flex-row items-center gap-2">
               <GitForkIcon size={24} color="#3D444D" />{' '}
-              <p className="font-semibold text-lg">{formatLargeNumber(repository.forks)}</p>
+              <p className="font-semibold text-lg">{formatNumber(repository.forks)}</p>
             </div>
             <div className="flex flex-row items-center gap-2">
               <EyeIcon size={24} color="#3D444D" />{' '}
-              <p className="font-semibold text-lg">
-                {formatLargeNumber(repository.subscribers_count)}
-              </p>
+              <p className="font-semibold text-lg">{formatNumber(repository.subscribers_count)}</p>
             </div>
             {releases && (releases?.length ?? [].length) > 0 && (
               <div className="flex flex-row items-center gap-2">
                 <DownloadIcon size={24} color="#3D444D" />{' '}
                 <p className="font-semibold text-lg text-primary">
-                  {formatLargeNumber(getReleasesDownloadsCount(releases))}
+                  {formatNumber(getReleasesDownloadsCount(releases))}
                 </p>
               </div>
             )}

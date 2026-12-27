@@ -1,7 +1,7 @@
 import { DownloadIcon } from '@phosphor-icons/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatLargeNumber } from '@/common/formatLargeNumber';
+import { formatNumber } from '@/common/formatNumber';
 import { formatTimeAgo } from '@/common/formatTimeAgo';
 import { getAssetsDownloadCountSum } from '@/common/getAssetsDownloadCountSum';
 import type { Release } from '@/types/release';
@@ -54,7 +54,7 @@ const ReleaseCard = ({ release, latest }: ReleaseCardProps) => {
       <div className="flex flex-row gap-2 mt-2">
         <DownloadIcon size={24} />
         <span className="font-semibold text-primary">
-          {formatLargeNumber(getAssetsDownloadCountSum(release))}
+          {formatNumber(getAssetsDownloadCountSum(release))}
         </span>
         downloads
       </div>

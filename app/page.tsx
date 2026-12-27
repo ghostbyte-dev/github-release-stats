@@ -13,44 +13,36 @@ export const instant = false;
 
 const coolRepos: RepositorySave[] = [
   {
-    user: 'signalapp',
-    name: 'Signal-Android',
-  },
-  {
-    user: 'microsoft',
-    name: 'edit',
-  },
-  {
-    user: 'bluesky-social',
-    name: 'social-app',
-  },
-  {
-    user: 'mastodon',
-    name: 'mastodon-android',
-  },
-  {
-    user: 'streetcomplete',
-    name: 'StreetComplete',
+    user: 'ghostbyte-dev',
+    name: 'pixelix',
   },
   {
     user: 'pixelfed',
     name: 'pixelfed-rn',
   },
   {
-    user: 'ghostbyte-dev',
-    name: 'pixelix',
+    user: 'mastodon',
+    name: 'mastodon-android',
   },
   {
-    user: 'bitwarden',
-    name: 'server',
+    user: 'ghostbyte-dev',
+    name: 'now-and-again',
+  },
+  {
+    user: 'signalapp',
+    name: 'Signal-Android',
+  },
+  {
+    user: 'bluesky-social',
+    name: 'social-app',
+  },
+  {
+    user: 'streetcomplete',
+    name: 'StreetComplete',
   },
   {
     user: 'duckduckgo',
     name: 'Android',
-  },
-  {
-    user: 'JetBrains',
-    name: 'kotlin',
   },
 ];
 

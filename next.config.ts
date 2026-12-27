@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
   },
   cacheComponents: true,
+  partialPrefetching: true,
   images: {
     remotePatterns: [
       {

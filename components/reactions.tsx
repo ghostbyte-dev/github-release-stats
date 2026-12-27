@@ -1,3 +1,4 @@
+import { formatNumber } from '@/common/formatNumber';
 import type { Reactions } from '@/types/release';
 
 type ReactionsProps = {
@@ -28,11 +29,13 @@ const ReactionsComponent = ({ reactions }: ReactionsProps) => {
       {activeReactions.map((reactionItem) => (
         <div key={reactionItem.emoji}>
           <span className="badge text-secondary-text border-border py-1 px-2 text-md">
-            {reactionItem.emoji} {reactionItem.count}
+            {reactionItem.emoji} {formatNumber(reactionItem.count)}
           </span>
         </div>
       ))}
-      <p className="text-secondary-text text-sm">{getSumOfReactions()} people reacted</p>
+      <p className="text-secondary-text text-sm">
+        {formatNumber(getSumOfReactions())} people reacted
+      </p>
     </div>
   );
 };
