@@ -4,31 +4,13 @@ import type { StargazersHistoryData } from '@/types/stargazersHistory';
 const maxRequestAmount = 20;
 
 export async function GET(request: Request) {
-  // For example, fetch data from your DB here
   try {
     const { user, repo } = Object.fromEntries(new URL(request.url).searchParams);
 
     const repository = await getRepository(user, repo);
 
-    const pageCount = Math.ceil(repository.stargazers_count / 30);
-    const requestPages: number[] = [];
-
-    if (pageCount < maxRequestAmount) {
-      requestPages.push(...range(1, pageCount));
-    } else {
-      range(1, maxRequestAmount).forEach((i) => {
-        requestPages.push(Math.round((i * pageCount) / maxRequestAmount) - 1);
-      });
-      if (!requestPages.includes(1)) {
-        requestPages[0] = 1;
-      }
-    }
-
-    const resArray = await Promise.all(
-      requestPages.map((page) => {
-        return getRepoStargazers(user, repo, page);
-      }),
-    );
+    // CHANGED: don't compute pageCount from stargazers_count / 30; follow Link headers instead
+    const { resArray, requestPages } = await getAllStargazerHistory(user, repo);
 
     const chartData = await formatStargazers(resArray, requestPages, repository.stargazers_count);
     return Response.json(chartData, { status: 200 });
@@ -36,14 +18,6 @@ export async function GET(request: Request) {
     console.log(e);
     throw Error('an unexpected error occured');
   }
-}
-
-function range(from: number, to: number): number[] {
-  const r: number[] = [];
-  for (let i = from; i <= to; i++) {
-    r.push(i);
-  }
-  return r;
 }
 
 const getRepository = async (user: string, repo: string): Promise<repository> => {
@@ -60,85 +34,88 @@ const getRepository = async (user: string, repo: string): Promise<repository> =>
   return repository;
 };
 
+// ADDED: minimal helper only because history pages aren't known from star count
+const getAllStargazerHistory = async (user: string, repo: string) => {
+  const resArray: Response[] = [];
+  const requestPages: number[] = [];
+  let url: string | null =
+    `https://api.github.com/repos/${user}/${repo}/stargazers/history?per_page=100&page=1`;
+
+  for (let page = 1; page <= maxRequestAmount && url; page++) {
+    const res = await getRepoStargazers(user, repo, undefined, url);
+    resArray.push(res);
+    requestPages.push(page);
+
+    const link = res.headers.get('link');
+    const nextMatch = link?.match(/<([^>]+)>;\s*rel="next"/);
+    url = nextMatch?.[1] ?? null;
+  }
+
+  return { resArray, requestPages };
+};
+
 const formatStargazers = async (
   resArray: Response[],
   requestPages: number[],
   repoStargazersCountCurrent: number,
 ): Promise<StargazersHistoryData[]> => {
-  /*const starRecordsData: Promise<number[]> = resArray.map(async (res: Response) => {
-    const data = await res.json();
-    return new Date(data.starred_at).getTime();
-  });*/
+  // CHANGED: history returns buckets/counts, not { starred_at } items
+  const buckets = (
+    await Promise.all(
+      resArray.map(async (res: Response) => {
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      }),
+    )
+  )
+    .flat()
+    .reverse();
 
-  const starRecordsData: number[][] = await Promise.all(
-    resArray.map(async (res: Response) => {
-      const data = await res.json();
-      if (data && Array.isArray(data)) {
-        return data.map((starData: { starred_at: string }) => {
-          return new Date(starData.starred_at).getTime();
-        });
-      }
-      return [0];
-    }),
-  );
+  let runningStars = 0;
+  const formattedData: StargazersHistoryData[] = buckets.map((entry: any) => {
+    const count = entry.total ?? entry.count ?? 0;
+    runningStars += count;
+    const rawDate = entry.week ?? entry.date ?? Date.now();
+    return {
+      date: new Date(rawDate).getTime(),
+      stars: runningStars,
+    };
+  });
 
-  const formattedData: StargazersHistoryData[] = [];
-  if (requestPages.length < maxRequestAmount) {
-    const numberArray: number[] = [];
-    const allStarRecordsData: number[] = numberArray.concat(...starRecordsData);
-    const step = Math.ceil(allStarRecordsData.length / 20);
-
-    for (let index = 0; index < allStarRecordsData.length; index += step) {
-      if (allStarRecordsData[index]) {
-        formattedData.push({
-          date: new Date(allStarRecordsData[index]).getTime(),
-          stars: index,
-        });
-      }
-    }
-    formattedData.push({
-      date: new Date(allStarRecordsData[allStarRecordsData.length - 1]).getTime(),
-      stars: allStarRecordsData.length,
-    });
+  if (formattedData.length === 0) {
+    formattedData.push({ date: Date.now(), stars: repoStargazersCountCurrent });
   } else {
-    starRecordsData.forEach((starPage: number[], index: number) => {
-      if (starPage[0] !== 0) {
-        formattedData.push({
-          date: starPage[0],
-          stars: (requestPages[index] - 1) * 30,
-        });
-      }
-    });
-    formattedData.push({
-      date: Date.now(),
-      stars: repoStargazersCountCurrent,
-    });
+    formattedData[formattedData.length - 1].stars = repoStargazersCountCurrent;
   }
 
   const uniqueFormattedData: StargazersHistoryData[] = [];
   for (const stargazerData of formattedData) {
     if (uniqueFormattedData.find((element) => element.date === stargazerData.date) === undefined) {
-      console.log(stargazerData);
       uniqueFormattedData.push(stargazerData);
     }
   }
 
-  console.log(uniqueFormattedData);
   return uniqueFormattedData;
 };
 
-const getRepoStargazers = async (user: string, repo: string, page?: number) => {
-  let url = `https://api.github.com/repos/${user}/${repo}/stargazers?per_page=30`;
+// CHANGED: endpoint path + Accept header; kept same fetch/cache options
+const getRepoStargazers = async (
+  user: string,
+  repo: string,
+  page?: number,
+  explicitUrl?: string,
+) => {
+  let url =
+    explicitUrl ?? `https://api.github.com/repos/${user}/${repo}/stargazers/history?per_page=100`;
 
-  if (page !== undefined) {
+  if (!explicitUrl && page !== undefined) {
     url = `${url}&page=${page}`;
   }
-  console.log(url);
   const token = process.env.GITHUB_API_KEY ?? '';
 
   return fetch(url, {
     headers: {
-      Accept: 'application/vnd.github.v3.star+json',
+      Accept: 'application/vnd.github+json',
       Authorization: token ? `token ${token}` : '',
     },
     cache: 'force-cache',

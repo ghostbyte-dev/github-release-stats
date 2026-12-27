@@ -1,42 +1,33 @@
 import { useQuery } from '@tanstack/react-query';
-import type { Release } from '@/types/release';
+import type { StargazersHistoryData } from '@/types/stargazersHistory';
+
+const fetchStargazersHistory = async (
+  user: string,
+  repository: string,
+): Promise<StargazersHistoryData[]> => {
+  const response = await fetch(`/api/stargazersHistory?user=${user}&repo=${repository}`, {
+    cache: 'force-cache',
+    next: { revalidate: 86400 },
+  });
+  if (!response.ok) {
+    throw new Error('Network response was not ok');
+  }
+  const history: StargazersHistoryData[] = await response.json();
+  return history;
+};
 
 export default function useStargazersHistory(
   user: string,
   repository: string,
-): [Release[] | undefined, boolean, boolean] {
+): [StargazersHistoryData[] | undefined, boolean, boolean] {
   const {
-    data: releases,
-    isPending: isReleasesPending,
-    isError: isReleasesError,
+    data: history,
+    isPending: isHistoryPending,
+    isError: isHistoryError,
   } = useQuery({
     queryFn: () => fetchStargazersHistory(user, repository),
     queryKey: ['stargazersHistory', user, repository],
   });
 
-  const fetchStargazersHistory = async (user: string, repository: string): Promise<Release[]> => {
-    const response = await fetch(`/api/stargazersHistory?user=${user}&repo=${repository}`, {
-      cache: 'force-cache',
-      next: { revalidate: 86400 },
-    });
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const releases: Release[] = await response.json();
-
-    let latestAlreadyUsed = false;
-    const modifiedReleases = releases.map((release: Release) => {
-      if (release.draft || release.prerelease) {
-        release.latest = false;
-        return release;
-      }
-      release.latest = !latestAlreadyUsed;
-      latestAlreadyUsed = true;
-      return release;
-    });
-
-    return modifiedReleases;
-  };
-
-  return [releases, isReleasesPending, isReleasesError];
+  return [history, isHistoryPending, isHistoryError];
 }
